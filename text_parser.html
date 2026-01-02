@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sanskrit Text Parser</title>
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f4f1ea;
+        padding: 20px;
+        color: #333;
+        margin: 0;
+      }
+      .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+      }
+      .navbar {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+      .navbar a {
+        text-decoration: none;
+        color: #268bd2;
+        font-weight: bold;
+        margin-right: 20px;
+      }
+      .navbar a:hover {
+        text-decoration: underline;
+      }
+
+      .input-section {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      textarea {
+        width: 100%;
+        height: 100px;
+        padding: 10px;
+        font-size: 1.1em;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+        font-family: inherit;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        background-color: #268bd2;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+      }
+      button:hover {
+        background-color: #2176b3;
+      }
+      #parsed-text {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        font-size: 1.7em;
+        line-height: 2.3em;
+        margin-bottom: 20px;
+        min-height: 100px;
+      }
+      .word-token {
+        cursor: pointer;
+        border-bottom: 2px solid #b58900;
+        color: #268bd2;
+        padding: 2px 4px;
+        transition: 0.2s;
+        display: inline-block;
+      }
+      .word-token:hover {
+        background-color: #eee8d5;
+      }
+
+      /* Meaning Display */
+      .meaning-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 5px solid #cb4b16;
+        margin-top: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      .dict-title {
+        font-weight: bold;
+        color: #cb4b16;
+        text-transform: uppercase;
+        font-size: 0.75em;
+        display: block;
+        margin-top: 12px;
+      }
+      .label-pill {
+        background: #859900;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.8em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="text_parser.html">Text Parser</a>
+        <a href="about.html">About</a>
+      </div>
+
+      <h2>Sanskrit Text Parser</h2>
+
+      <div class="input-section">
+        <p style="margin-top: 0">
+          Enter Sanskrit text below and click Analyze.
+        </p>
+        <textarea id="input-text" placeholder="Enter text here..."></textarea>
+        <button onclick="transformText()">Analyze</button>
+      </div>
+
+      <div id="parsed-text"></div>
+      <div id="results-area"></div>
+    </div>
+
+    <script>
+      function transformText() {
+        const input = document.getElementById("input-text").value;
+        const container = document.getElementById("parsed-text");
+        container.innerHTML = "";
+
+        // Split by whitespace to get tokens
+        const tokens = input.split(/\s+/);
+
+        tokens.forEach((token) => {
+          if (token.trim()) {
+            const span = document.createElement("span");
+            span.className = "word-token";
+            span.textContent = token;
+            span.onclick = () => fetchMeaning(token);
+            container.appendChild(span);
+            container.appendChild(document.createTextNode(" "));
+          }
+        });
+      }
+
+      async function fetchMeaning(word) {
+        const resultsDiv = document.getElementById("results-area");
+        resultsDiv.innerHTML = "Loading...";
+
+        try {
+          const response = await fetch(
+            `http://127.0.0.1:5000/meaning?word=${encodeURIComponent(word)}`
+          );
+          const data = await response.json();
+
+          resultsDiv.innerHTML = "";
+
+          if (!data || data.length === 0) {
+            resultsDiv.innerHTML = `<p>No results found for "<strong>${word}</strong>".</p>`;
+            return;
+          }
+
+          data.forEach((entry) => {
+            const div = document.createElement("div");
+            div.className = "meaning-card";
+
+            div.innerHTML = `
+                        <span class="label-pill">${entry.type}</span>
+                        <div style="margin: 8px 0; font-weight:bold;">Stem: ${
+                          entry.stem
+                        }</div>
+                        ${formatDict(entry.definitions)}
+                    `;
+            resultsDiv.appendChild(div);
+          });
+        } catch (error) {
+          resultsDiv.innerHTML = `<p style="color:red">Error: ${error.message}</p>`;
+        }
+      }
+
+      function formatDict(definitions) {
+        let html = "";
+        // If definitions is empty or not an object
+        if (!definitions || Object.keys(definitions).length === 0) {
+          return "<p>No detailed definition found.</p>";
+        }
+
+        for (const [dict, content] of Object.entries(definitions)) {
+          html += `<span class="dict-title">${dict}</span>`;
+
+          if (typeof content === "object" && !Array.isArray(content)) {
+            // Handle dictionary with internal keys
+            for (const k in content) {
+              const val = content[k];
+              const text = Array.isArray(val) ? val.join("; ") : val;
+              if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+            }
+          } else if (Array.isArray(content)) {
+            // Handle simple list of meanings
+            const text = content.join("<br>");
+            if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+          } else {
+            // Handle single string
+            if (content) html += `<p style="margin:4px 0;">${content}</p>`;
+          }
+        }
+        return html;
+      }
+    </script>
+  </body>
+</html>

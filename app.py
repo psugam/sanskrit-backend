@@ -45,7 +45,7 @@ def get_meaning():
     try:
         # If the word is an infinitive (like 'gantum'), ps.process 
         # should find the root 'gam'. 
-        raw_results = ps.process(word, 'mw', 'ap90', 'cae', 'gra', 'bhs')
+        raw_results = ps.process(word, 'mw', 'ap90', 'cae', 'bhs')
         
         if not raw_results:
             return jsonify([])
