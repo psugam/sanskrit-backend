@@ -1,93 +1,76 @@
 <!DOCTYPE html>
-<html>
+<html lang="sa">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sanskrit Smart Reader</title>
     <style>
+      :root {
+        --primary: #268bd2;
+        --secondary: #b58900;
+        --accent: #cb4b16;
+        --bg: #fdf6e3;
+        --card-bg: #ffffff;
+        --text: #073642;
+      }
+
       body {
         font-family: "Segoe UI", sans-serif;
-        background: #f4f1ea;
-        padding: 20px;
-        color: #333;
+        background-color: #eee8d5;
+        color: var(--text);
         margin: 0;
+        padding: 20px;
       }
+
       .container {
         max-width: 900px;
         margin: auto;
-        padding: 20px;
       }
 
-      /* Navbar */
-      .navbar {
-        background: white;
-        padding: 15px;
-        border-radius: 10px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-      }
-      .navbar a {
-        text-decoration: none;
-        color: #268bd2;
-        font-weight: bold;
-        margin-right: 20px;
-      }
-      .navbar a:hover {
-        text-decoration: underline;
-      }
-
-      /* Search Bar */
       .search-container {
-        background: white;
+        background: var(--card-bg);
         padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 25px;
         display: flex;
         gap: 10px;
       }
+
       input[type="text"] {
         flex: 1;
         padding: 12px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
+        border: 2px solid #eee;
+        border-radius: 8px;
         font-size: 1.1em;
-        outline: none;
       }
+
       button {
         padding: 10px 25px;
-        background: #268bd2;
+        background: var(--primary);
         color: white;
         border: none;
-        border-radius: 5px;
+        border-radius: 8px;
         cursor: pointer;
         font-weight: bold;
       }
-      button:hover {
-        background: #2176b3;
+
+      .text-box {
+        background: var(--card-bg);
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        font-size: 1.8em;
+        line-height: 2.2em;
       }
 
-      /* Reader Area */
-      .text-box {
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        font-size: 1.7em;
-        line-height: 2.3em;
-        margin-bottom: 20px;
-      }
       .word {
         cursor: pointer;
-        border-bottom: 2px solid #b58900;
-        color: #268bd2;
+        border-bottom: 2px solid var(--secondary);
+        color: var(--primary);
         padding: 0 2px;
-        transition: 0.2s;
-      }
-      .word:hover {
-        background: #eee8d5;
       }
 
-      /* Modal / Popup */
       .modal {
         display: none;
         position: fixed;
@@ -97,38 +80,61 @@
         width: 100%;
         height: 100%;
         background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(2px);
+        backdrop-filter: blur(4px);
       }
       .modal-content {
-        background: #fdf6e3;
-        margin: 50px auto;
+        background: var(--bg);
+        margin: 5vh auto;
         padding: 30px;
-        width: 85%;
+        width: 90%;
         max-width: 750px;
-        border-radius: 15px;
+        border-radius: 16px;
         position: relative;
-        max-height: 80vh;
+        max-height: 85vh;
         overflow-y: auto;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
       }
       .close-btn {
         position: absolute;
         right: 20px;
         top: 15px;
-        font-size: 28px;
+        font-size: 30px;
         cursor: pointer;
-        color: #999;
       }
 
-      /* Split UI */
-      .split-header {
-        text-align: center;
+      .meaning-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
         margin-bottom: 20px;
-        padding: 10px;
-        background: #fff;
-        border-radius: 8px;
-        border: 1px solid #ddd;
+        border-left: 5px solid var(--primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       }
+      .tag-pill {
+        background: #e1ecf4;
+        color: #39739d;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.8em;
+        font-weight: bold;
+        margin-right: 5px;
+      }
+      .source-label {
+        font-size: 0.7em;
+        color: var(--accent);
+        font-weight: bold;
+        text-transform: uppercase;
+        display: block;
+        margin-top: 15px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 2px;
+      }
+      .def-content {
+        font-size: 0.95em;
+        line-height: 1.6;
+        margin-top: 8px;
+        color: #555;
+      }
+
       .split-container {
         display: flex;
         flex-wrap: wrap;
@@ -137,78 +143,29 @@
         margin: 20px 0;
       }
       .part-btn {
-        background: #fff;
-        border: 2px solid #268bd2;
-        color: #268bd2;
-        padding: 8px 18px;
+        background: white;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        padding: 8px 15px;
         border-radius: 6px;
-        font-size: 1.1em;
         cursor: pointer;
         font-weight: bold;
-        transition: 0.2s;
-      }
-      .part-btn:hover {
-        background: #eef7ff;
       }
       .part-btn.active {
-        background: #268bd2;
+        background: var(--primary);
         color: white;
-      }
-
-      /* Meaning Display */
-      .meaning-card {
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        border-left: 5px solid #cb4b16;
-        margin-top: 15px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      }
-      .dict-title {
-        font-weight: bold;
-        color: #cb4b16;
-        text-transform: uppercase;
-        font-size: 0.75em;
-        display: block;
-        margin-top: 12px;
-      }
-      .label-pill {
-        background: #859900;
-        color: white;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.8em;
-      }
-
-      #page-results {
-        margin-top: 30px;
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <div class="navbar">
-        <a href="index.html">Home</a>
-        <a href="text_parser.html">Text Parser</a>
-        <a href="about.html">About</a>
-      </div>
-
-      <h2>Sanskrit Explorer</h2>
-
       <div class="search-container">
-        <input
-          type="text"
-          id="search-input"
-          placeholder="Enter word or compound (e.g., नगाधिराजः)..."
-        />
+        <input type="text" id="search-input" placeholder="Search word..." />
         <button onclick="handleSearch()">Search</button>
       </div>
-
       <div class="text-box" id="reader">
         तस्मात्त्वमुत्तिष्ठ यशो लभस्व जित्वा शत्रून्भुङ्क्ष्व राज्यं समृद्धम् ।
-        हिमालयो नाम नगाधिराजः ।
       </div>
-
       <div id="page-results"></div>
     </div>
 
@@ -219,168 +176,149 @@
       </div>
     </div>
 
-    <script src="../js/sanitize.js"></script>
     <script>
-      const reader = document.getElementById("reader");
+      const API_BASE = "http://127.0.0.1:5000";
       const modal = document.getElementById("wordModal");
       const modalBody = document.getElementById("modal-body");
-      const pageResults = document.getElementById("page-results");
-      const searchInput = document.getElementById("search-input");
 
-      // Close modal when clicking outside
-      window.onclick = (e) => {
-        if (e.target == modal) closeModal();
-      };
+      function setupReader() {
+        const reader = document.getElementById("reader");
+        reader.innerHTML = reader.innerText
+          .split(/(\s+|[।.।])/)
+          .map((w) => {
+            const clean = w.replace(/[।.।\s]/g, "");
+            return clean
+              ? `<span class="word" onclick="initiateProcess('${clean}', true)">${w}</span>`
+              : w;
+          })
+          .join("");
+      }
+      setupReader();
+
       function closeModal() {
         modal.style.display = "none";
-        modalBody.innerHTML = "";
       }
 
-      // Setup the reader text
-      reader.innerHTML = reader.innerText
-        .trim()
-        .split(/(\s+|[।.।])/)
-        .map((w) => {
-          const clean = w.replace(/[।.।\s]/g, "");
-          if (clean) {
-            return `<span class="word" onclick="initiateProcess('${sanitizeHTML(
-              clean
-            )}', true)">${sanitizeHTML(w)}</span>`;
-          }
-          return sanitizeHTML(w);
-        })
-        .join("");
-
-      // Search trigger
       function handleSearch() {
-        const word = searchInput.value.trim();
-        if (word) initiateProcess(word, false);
+        const val = document.getElementById("search-input").value.trim();
+        if (val) initiateProcess(val, false);
       }
 
-      // Logic flow: Split check -> Render buttons -> Fetch meaning
       async function initiateProcess(word, isPopup) {
-        const targetDiv = isPopup ? modalBody : pageResults;
-        targetDiv.innerHTML = `<p>Analyzing <strong>${sanitizeHTML(
-          word
-        )}</strong>...</p>`;
+        const target = isPopup
+          ? modalBody
+          : document.getElementById("page-results");
         if (isPopup) modal.style.display = "block";
-        else pageResults.scrollIntoView({ behavior: "smooth" });
+        target.innerHTML = `Loading <b>${word}</b>...`;
 
         try {
-          const res = await fetch(
-            `http://127.0.0.1:5000/split?word=${encodeURIComponent(word)}`
+          const splitRes = await fetch(
+            `${API_BASE}/split?word=${encodeURIComponent(word)}`
           );
-          const data = await res.json();
+          const splitData = await splitRes.json();
 
-          if (data.is_compound) {
-            renderCompoundUI(word, data.components, targetDiv, isPopup);
+          if (splitData.is_compound) {
+            renderCompoundUI(word, splitData.components, target, isPopup);
           } else {
-            renderDirectMeaning(word, targetDiv);
+            renderMeaning(word, target);
           }
         } catch (e) {
-          targetDiv.innerHTML = "Error connecting to backend.";
+          target.innerHTML = "Backend connection error.";
         }
       }
 
-      function renderCompoundUI(fullWord, parts, targetDiv, isPopup) {
-        const resultId = isPopup ? "modal-results" : "page-results-sub";
-        targetDiv.innerHTML = `
-                <div class="split-header">
-                    <small>Compound Found</small>
-                    <h3>${sanitizeHTML(fullWord)}</h3>
-                </div>
-                <div class="split-container">
-                    ${parts
-                      .map(
-                        (p) =>
-                          `<button class="part-btn" onclick="fetchPartMeaning('${sanitizeHTML(
-                            p
-                          )}', '${resultId}', this)">${sanitizeHTML(
-                            p
-                          )}</button>`
-                      )
-                      .join("")}
-                </div>
-                <div id="${resultId}"></div>
-            `;
+      function renderCompoundUI(fullWord, parts, target, isPopup) {
+        const resultId = isPopup ? "modal-sub" : "page-sub";
+        target.innerHTML = `
+            <div style="text-align:center;"><h3>${fullWord}</h3></div>
+            <div class="split-container">
+                ${parts
+                  .map(
+                    (p) =>
+                      `<button class="part-btn" onclick="renderMeaning('${p}', document.getElementById('${resultId}'), this)">${p}</button>`
+                  )
+                  .join("")}
+            </div>
+            <div id="${resultId}"></div>
+        `;
       }
 
-      async function renderDirectMeaning(word, targetDiv) {
-        targetDiv.innerHTML = `<h3>${sanitizeHTML(
-          word
-        )}</h3><div id="direct-res"></div>`;
-        await fetchPartMeaning(word, "direct-res");
+      // Helper to deeply flatten nested lists/objects from dictionary data
+      function flattenContent(content) {
+        if (typeof content === "string") return content;
+        if (Array.isArray(content))
+          return content.map(flattenContent).join(" ");
+        if (typeof content === "object" && content !== null) {
+          return Object.values(content).map(flattenContent).join(" ");
+        }
+        return "";
       }
-
-      async function fetchPartMeaning(word, displayId, btn = null) {
-        const display = document.getElementById(displayId);
+      async function renderMeaning(word, target, btn = null) {
         if (btn) {
-          const btns = btn.parentElement.querySelectorAll(".part-btn");
-          btns.forEach((b) => b.classList.remove("active"));
+          btn.parentElement
+            .querySelectorAll("button")
+            .forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
         }
-
-        display.innerHTML = `<em>Fetching dictionary for "${sanitizeHTML(
-          word
-        )}"...</em>`;
+        target.innerHTML = `<em>Loading meaning for ${word}...</em>`;
 
         try {
           const res = await fetch(
-            `http://127.0.0.1:5000/meaning?word=${encodeURIComponent(word)}`
+            `${API_BASE}/meaning?word=${encodeURIComponent(word)}`
           );
           const data = await res.json();
 
-          if (data.length === 0) {
-            display.innerHTML = `<div class="meaning-card">No meanings found.</div>`;
+          if (!data || data.length === 0) {
+            target.innerHTML = "No definitions found.";
             return;
           }
 
-          display.innerHTML = data
-            .map(
-              (entry) => `
-                    <div class="meaning-card">
-                        <span class="label-pill">${entry.type}</span>
-                        <div style="margin: 8px 0; font-weight:bold;">Stem: ${
-                          entry.stem
-                        }</div>
-                        ${formatDict(entry.definitions)}
+          target.innerHTML = data
+            .map((entry) => {
+              // detected_tags is a list of lists: [["Nom", "Sg"]] -> "Nom, Sg"
+              const tags = entry.detected_tags
+                .map((t) => t.join(", "))
+                .join(" | ");
+
+              return `
+                <div class="meaning-card">
+                    <div>
+                        <span class="tag-pill" style="background:var(--primary); color:white">${
+                          entry.type
+                        }</span>
+                        <span class="tag-pill">${tags}</span>
                     </div>
-                `
-            )
+                    <div style="margin-top:10px; font-size:1.1em">Stem: <b>${
+                      entry.stem
+                    }</b></div>
+                    ${formatDefinitions(entry.definitions)}
+                </div>
+            `;
+            })
             .join("");
         } catch (e) {
-          display.innerHTML = "Error fetching meaning.";
+          target.innerHTML = "Error rendering meaning.";
         }
       }
 
-      function formatDict(definitions) {
+      function formatDefinitions(definitions) {
         let html = "";
-        // If definitions is empty or not an object
-        if (!definitions || Object.keys(definitions).length === 0) {
-          return "<p>No detailed definition found.</p>";
-        }
+        const sourceMap = {
+          mw: "Monier-Williams",
+          ap90: "Apte",
+          cae: "Cappeller",
+          bhs: "Buddhist",
+        };
 
-        for (const [dict, content] of Object.entries(definitions)) {
-          html += `<span class="dict-title">${dict}</span>`;
-
-          if (typeof content === "object" && !Array.isArray(content)) {
-            // Handle dictionary with internal keys
-            for (const k in content) {
-              const val = content[k];
-              const text = Array.isArray(val) ? val.join("; ") : val;
-              if (text)
-                html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
-            }
-          } else if (Array.isArray(content)) {
-            // Handle simple list of meanings
-            const text = content.join("<br>");
-            if (text)
-              html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
-          } else {
-            // Handle single string
-            if (content)
-              html += `<p style="margin:4px 0;">${sanitizeHTML(content)}</p>`;
-          }
+        for (const [source, sentences] of Object.entries(definitions)) {
+          html += `
+            <div class="source-section">
+                <span class="source-label">${sourceMap[source] || source}</span>
+                <div class="def-content">
+                    ${sentences.map((s) => `• ${s}`).join("<br>")}
+                </div>
+            </div>
+        `;
         }
         return html;
       }
