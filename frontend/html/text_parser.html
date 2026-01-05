@@ -135,23 +135,30 @@
       <div id="results-area"></div>
     </div>
 
+    <script src="sanitize.js"></script>
     <script>
       function transformText() {
         const input = document.getElementById("input-text").value;
         const container = document.getElementById("parsed-text");
         container.innerHTML = "";
 
-        // Split by whitespace to get tokens
-        const tokens = input.split(/\s+/);
+        // Split by whitespace and punctuation to get tokens
+        const tokens = input.split(/(\s+|[।.।])/);
 
         tokens.forEach((token) => {
           if (token.trim()) {
-            const span = document.createElement("span");
-            span.className = "word-token";
-            span.textContent = token;
-            span.onclick = () => fetchMeaning(token);
-            container.appendChild(span);
-            container.appendChild(document.createTextNode(" "));
+            const clean = token.replace(/[।.।\s]/g, "");
+            if (clean) {
+              const span = document.createElement("span");
+              span.className = "word-token";
+              span.textContent = sanitizeHTML(token);
+              span.onclick = () => fetchMeaning(clean);
+              container.appendChild(span);
+            } else {
+              container.appendChild(
+                document.createTextNode(sanitizeHTML(token))
+              );
+            }
           }
         });
       }
@@ -169,7 +176,9 @@
           resultsDiv.innerHTML = "";
 
           if (!data || data.length === 0) {
-            resultsDiv.innerHTML = `<p>No results found for "<strong>${word}</strong>".</p>`;
+            resultsDiv.innerHTML = `<p>No results found for "<strong>${sanitizeHTML(
+              word
+            )}</strong>".</p>`;
             return;
           }
 
@@ -178,10 +187,12 @@
             div.className = "meaning-card";
 
             div.innerHTML = `
-                        <span class="label-pill">${entry.type}</span>
-                        <div style="margin: 8px 0; font-weight:bold;">Stem: ${
+                        <span class="label-pill">${sanitizeHTML(
+                          entry.type
+                        )}</span>
+                        <div style="margin: 8px 0; font-weight:bold;">Stem: ${sanitizeHTML(
                           entry.stem
-                        }</div>
+                        )}</div>
                         ${formatDict(entry.definitions)}
                     `;
             resultsDiv.appendChild(div);
@@ -206,15 +217,18 @@
             for (const k in content) {
               const val = content[k];
               const text = Array.isArray(val) ? val.join("; ") : val;
-              if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+              if (text)
+                html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
             }
           } else if (Array.isArray(content)) {
             // Handle simple list of meanings
             const text = content.join("<br>");
-            if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+            if (text)
+              html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
           } else {
             // Handle single string
-            if (content) html += `<p style="margin:4px 0;">${content}</p>`;
+            if (content)
+              html += `<p style="margin:4px 0;">${sanitizeHTML(content)}</p>`;
           }
         }
         return html;

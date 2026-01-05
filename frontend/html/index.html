@@ -219,6 +219,7 @@
       </div>
     </div>
 
+    <script src="../js/sanitize.js"></script>
     <script>
       const reader = document.getElementById("reader");
       const modal = document.getElementById("wordModal");
@@ -238,12 +239,17 @@
       // Setup the reader text
       reader.innerHTML = reader.innerText
         .trim()
-        .split(/\s+/)
+        .split(/(\s+|[।.।])/)
         .map((w) => {
-          const clean = w.replace(/[।.।]/g, "");
-          return `<span class="word" onclick="initiateProcess('${clean}', true)">${w}</span>`;
+          const clean = w.replace(/[।.।\s]/g, "");
+          if (clean) {
+            return `<span class="word" onclick="initiateProcess('${sanitizeHTML(
+              clean
+            )}', true)">${sanitizeHTML(w)}</span>`;
+          }
+          return sanitizeHTML(w);
         })
-        .join(" ");
+        .join("");
 
       // Search trigger
       function handleSearch() {
@@ -254,7 +260,9 @@
       // Logic flow: Split check -> Render buttons -> Fetch meaning
       async function initiateProcess(word, isPopup) {
         const targetDiv = isPopup ? modalBody : pageResults;
-        targetDiv.innerHTML = `<p>Analyzing <strong>${word}</strong>...</p>`;
+        targetDiv.innerHTML = `<p>Analyzing <strong>${sanitizeHTML(
+          word
+        )}</strong>...</p>`;
         if (isPopup) modal.style.display = "block";
         else pageResults.scrollIntoView({ behavior: "smooth" });
 
@@ -279,13 +287,17 @@
         targetDiv.innerHTML = `
                 <div class="split-header">
                     <small>Compound Found</small>
-                    <h3>${fullWord}</h3>
+                    <h3>${sanitizeHTML(fullWord)}</h3>
                 </div>
                 <div class="split-container">
                     ${parts
                       .map(
                         (p) =>
-                          `<button class="part-btn" onclick="fetchPartMeaning('${p}', '${resultId}', this)">${p}</button>`
+                          `<button class="part-btn" onclick="fetchPartMeaning('${sanitizeHTML(
+                            p
+                          )}', '${resultId}', this)">${sanitizeHTML(
+                            p
+                          )}</button>`
                       )
                       .join("")}
                 </div>
@@ -294,7 +306,9 @@
       }
 
       async function renderDirectMeaning(word, targetDiv) {
-        targetDiv.innerHTML = `<h3>${word}</h3><div id="direct-res"></div>`;
+        targetDiv.innerHTML = `<h3>${sanitizeHTML(
+          word
+        )}</h3><div id="direct-res"></div>`;
         await fetchPartMeaning(word, "direct-res");
       }
 
@@ -306,7 +320,9 @@
           btn.classList.add("active");
         }
 
-        display.innerHTML = `<em>Fetching dictionary for "${word}"...</em>`;
+        display.innerHTML = `<em>Fetching dictionary for "${sanitizeHTML(
+          word
+        )}"...</em>`;
 
         try {
           const res = await fetch(
@@ -352,15 +368,18 @@
             for (const k in content) {
               const val = content[k];
               const text = Array.isArray(val) ? val.join("; ") : val;
-              if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+              if (text)
+                html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
             }
           } else if (Array.isArray(content)) {
             // Handle simple list of meanings
             const text = content.join("<br>");
-            if (text) html += `<p style="margin:4px 0;">${text}</p>`;
+            if (text)
+              html += `<p style="margin:4px 0;">${sanitizeHTML(text)}</p>`;
           } else {
             // Handle single string
-            if (content) html += `<p style="margin:4px 0;">${content}</p>`;
+            if (content)
+              html += `<p style="margin:4px 0;">${sanitizeHTML(content)}</p>`;
           }
         }
         return html;
